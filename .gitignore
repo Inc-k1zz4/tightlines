@@ -1,0 +1,16 @@
+node_modules
+dist
+.output
+.vinxi
+.tanstack
+.nitro
+.grok
+.project_id
+.node_modules.lock
+.env
+.env.*
+*.log
+screenshots
+artifacts
+.DS_Store
+AGENTS.md
