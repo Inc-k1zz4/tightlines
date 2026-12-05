@@ -22,6 +22,31 @@ export function Shell() {
   const [view, setView] = useState<"atlas" | "journey">("atlas");
   const [query, setQuery] = useState("");
   const [nation, setNation] = useState<Nation | "All">("All");
+  const [countryReady, setCountryReady] = useState(false);
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("tightlines-country");
+    if (saved && NATIONS.includes(saved as Nation)) setNation(saved as Nation);
+    setCountryReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (countryReady) window.localStorage.setItem("tightlines-country", nation);
+  }, [nation, countryReady]);
+
+  function chooseNation(next: Nation | "All") {
+    setNation(next);
+    setSelectedId(null);
+    const focus: Record<Nation | "All", { lat: number; lng: number; zoom: number }> = {
+      All: { lat: 54.55, lng: -3.8, zoom: 6 },
+      England: { lat: 52.75, lng: -1.55, zoom: 6.7 },
+      Scotland: { lat: 56.65, lng: -4.1, zoom: 6.4 },
+      Wales: { lat: 52.35, lng: -3.75, zoom: 7.5 },
+      "Northern Ireland": { lat: 54.65, lng: -6.75, zoom: 8 },
+    };
+    const target = focus[next];
+    setFlyTo({ id: `country-${next}`, ...target, token: Date.now() });
+  }
   const [size, setSize] = useState<"all" | "tarn" | "lake" | "great">("all");
   const [guided, setGuided] = useState(false);
   const [onlyFished, setOnlyFished] = useState(false);
@@ -182,6 +207,17 @@ export function Shell() {
             <button type="button" className="chip pointer-events-auto shadow-sm" onClick={locate}>
               {near ? "Near you" : "Use my location"}
             </button>
+            <label className="pointer-events-auto flex items-center gap-2 rounded-full border border-border bg-background/95 px-3 py-1.5 text-sm shadow-sm">
+              <span className="text-muted-foreground">Focus</span>
+              <select
+                aria-label="Focus map on a country"
+                className="max-w-36 bg-transparent font-medium outline-none"
+                value={nation}
+                onChange={(event) => chooseNation(event.target.value as Nation | "All")}
+              >
+                {NATIONS.map((item) => <option key={item} value={item}>{item === "All" ? "All UK" : item}</option>)}
+              </select>
+            </label>
           </div>
         </div>
 
@@ -227,7 +263,7 @@ export function Shell() {
                     key={item}
                     type="button"
                     className={nation === item ? "chip chip-on" : "chip"}
-                    onClick={() => setNation(item)}
+                    onClick={() => chooseNation(item)}
                   >
                     {item}
                   </button>
