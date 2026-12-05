@@ -17,6 +17,8 @@ export type Dossier = {
   ticketInfo?: string;
   bookingUrl?: string;
   pegMapUrl?: string;
+  depthMapUrl?: string;
+  fisheryMapUrl?: string;
   officialSource?: { label: string; url: string; checkedAt: string };
   name: string;
   lat: number;
