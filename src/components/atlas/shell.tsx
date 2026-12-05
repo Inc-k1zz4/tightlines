@@ -328,7 +328,7 @@ export function Shell() {
                         <span className="block font-medium">{displayName(water)}</span>
                         <span className="block text-sm text-muted-foreground">
                           {water.nation} · {formatHa(water.ha)}
-                          {water.name.trim() === "" || /^unnamed(?:\\s|$)/i.test(water.name) ? " · unnamed inventory water" : ""}
+                          {water.name.trim() === "" || /^unnamed(?:\s|$)/i.test(water.name) ? " · unnamed inventory water" : ""}
                           {water.dossier ? " · guide" : ""}
                           {fishedIds.has(water.id) ? " · fished" : ""}
                         </span>
