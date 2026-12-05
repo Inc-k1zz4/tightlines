@@ -13,7 +13,7 @@ export type RawLake = {
 
 export type SpeciesNote = { name: string; note: string };
 
-export type Dossier = {
+export type Dossier = {\n  ticketInfo?: string;\n  bookingUrl?: string;\n  officialSource?: { label: string; url: string; checkedAt: string };
   name: string;
   lat: number;
   lng: number;
