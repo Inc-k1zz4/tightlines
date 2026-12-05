@@ -119,6 +119,14 @@ export function LakePanel({ water, onBack }: { water: Water; onBack: () => void 
             <dl className="grid gap-2 text-sm">
               <Fact label="Kind" value={profile.kind} />
               <Fact label="Fishery" value={profile.fishery} />
+              <Fact
+                label="Data status"
+                value={
+                  profile.officialSource
+                    ? `Official fishery source checked ${profile.officialSource.checkedAt}`
+                    : "Fishery details not yet checked against an official operator or club source"
+                }
+              />
               {profile.depth ? <Fact label="Depth" value={profile.depth} /> : null}
               {water.dossier && water.dossier.name !== water.name ? (
                 <Fact label="Mapped as" value={water.name} />
