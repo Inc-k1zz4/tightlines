@@ -256,6 +256,26 @@ export function LakePanel({ water, onBack }: { water: Water; onBack: () => void 
                 Open official peg map
               </a>
             ) : null}
+            {profile.depthMapUrl ? (
+              <a
+                className="inline-flex font-medium underline underline-offset-4"
+                href={profile.depthMapUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open depth map
+              </a>
+            ) : null}
+            {profile.fisheryMapUrl ? (
+              <a
+                className="inline-flex font-medium underline underline-offset-4"
+                href={profile.fisheryMapUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open fishery map
+              </a>
+            ) : null}
             <Fact label="Bank" value={profile.bank} />
             <Fact label="Boat" value={profile.boat} />
             <section>
