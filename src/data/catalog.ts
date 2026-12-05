@@ -101,7 +101,13 @@ function buildCatalog(): Water[] {
 
 export const catalog = buildCatalog();
 
+export function isUnnamedWater(water: Water) {
+  const name = water.name.trim();
+  return !name || /^unnamed(?:\\s|$)/i.test(name);
+}
+
 export function displayName(water: Water) {
+  if (isUnnamedWater(water)) return "Unnamed water";
   return water.dossier?.name ?? water.name;
 }
 
@@ -147,12 +153,14 @@ export type WaterFilter = {
   guided: boolean;
   ids: Set<string> | null;
   near: { lat: number; lng: number } | null;
+  includeUnnamed: boolean;
 };
 
 export function filterWaters(waters: Water[], filter: WaterFilter) {
   const query = filter.query.trim().toLowerCase();
   const gridQuery = query.replace(/\s+/g, "");
   return waters.filter((water) => {
+    if (!filter.includeUnnamed && isUnnamedWater(water)) return false;
     if (filter.nation !== "All" && water.nation !== filter.nation) return false;
     if (filter.size === "tarn" && !(water.ha > 0 && water.ha < 10)) return false;
     if (filter.size === "lake" && !(water.ha >= 10 && water.ha < 200)) return false;
