@@ -2,7 +2,7 @@ import type { Dossier } from "./types";
 
 type VerifiedVenueUpdate = Pick<
   Dossier,
-  "access" | "ticketInfo" | "bookingUrl" | "pegMapUrl" | "officialSource" | "fishery" | "species"
+  "access" | "ticketInfo" | "bookingUrl" | "pegMapUrl" | "depthMapUrl" | "fisheryMapUrl" | "officialSource" | "fishery" | "species"
 >;
 
 /**
@@ -181,6 +181,68 @@ export const verifiedVenueUpdates: Record<string, VerifiedVenueUpdate> = {
     officialSource: {
       label: "Anglian Water Parks — Alton Water coarse fishing",
       url: "https://anglianwaterparks.co.uk/alton-water-park/fishing/coarse-fishing",
+      checkedAt: "2026-12-05",
+    },
+  },
+  "kielder water": {
+    fishery: "Confirmed stocked trout fishery operated through Waterside Parks, with boat and bank fishing.",
+    access: "Permits are required. Bank access extends along parts of the Lakeside Way; boats must be pre-booked. Permits are sold at Kielder Waterside and Tower Knowe during their operating periods. An Environment Agency rod licence is also required.",
+    species: [
+      { name: "Rainbow trout", note: "Confirmed target species at the fishery." },
+      { name: "Wild brown trout", note: "Confirmed target species at the fishery." },
+    ],
+    ticketInfo:
+      "2026 published prices: full-day eight-fish permit £29 (£27 concession); catch-and-release sporting permit £22; midweek full-day boat hire £18 and weekend full-day boat hire £22. Check the live booking page for current dates and prices.",
+    bookingUrl: "https://www.bookwhen.com/watersideparksnorth",
+    fisheryMapUrl: "https://www.watersideparksuk.com/wp-content/uploads/Kielder-Map.pdf",
+    officialSource: {
+      label: "Waterside Parks — Kielder fishing",
+      url: "https://www.watersideparksuk.com/park/kielder/fishing/",
+      checkedAt: "2026-12-05",
+    },
+  },
+  "llyn clywedog": {
+    fishery: "Confirmed stocked trout fishery run by Llanidloes and District Angling Association.",
+    access: "Fishing permit and the appropriate Environment Agency rod licence are required. Permits are issued by the fishing lodge at the boat moorings; boats are available for hire. The published 2026 season ran 12 March to 30 November.",
+    species: [
+      { name: "Rainbow trout", note: "Listed in the fishery's stock information." },
+      { name: "Brown trout", note: "Listed in the fishery's stock information." },
+    ],
+    ticketInfo:
+      "2026 published prices: full-day permit £29; concession £28; evening permit from 3pm £20; full-season permit £420. Motor boat hire £28; single-person weekday boat £22. Phone the lodge on 01686 412890 for permits and boat bookings.",
+    officialSource: {
+      label: "Llyn Clywedog Trout Fishing — permits and fish stocks",
+      url: "https://clywedogtroutfishing.co.uk/fishing-permits/",
+      checkedAt: "2026-12-05",
+    },
+  },
+  "lake vyrnwy": {
+    fishery: "Confirmed wild brown trout fishery, fly-only and boat-only.",
+    access: "Fishing is by boat using fly tackle only. A suitable rod licence is required and life jackets are mandatory. The published 2026 season ran from 1 April to mid-October; contact the hotel reception to arrange fishing.",
+    species: [
+      { name: "Wild brown trout", note: "The lake is described by its fishery guide as predominantly a wild brown trout water." },
+    ],
+    ticketInfo:
+      "2026 published tariff: full day £45 per rod or £60 for two rods sharing; half day £35 per rod or £45 for two rods sharing; evening session after 5pm £19.50 per rod. Contact 01691 870692 to arrange a booking.",
+    officialSource: {
+      label: "Lake Vyrnwy — fly fishing and 2026 tariff",
+      url: "https://www.lakevyrnwy.com/explore_item/fly-fishing/",
+      checkedAt: "2026-12-05",
+    },
+  },
+  "lake of menteith": {
+    fishery: "Confirmed stocked trout fishery with boat-based fly fishing.",
+    access: "Permit and boat booking are required. The operator says trout are stocked weekly and boats are used to distribute stock. Online booking is currently unavailable; reserve by telephone on 01877 385664.",
+    species: [
+      { name: "Stocked trout", note: "The fishery confirms weekly stocking; species-level breakdown is not stated on the current trout overview." },
+    ],
+    ticketInfo:
+      "2026 prices are published as catch-and-release. Add £3 for each fish kept, with a maximum of four kept per angler; winter prices are reduced by one eighth. Confirm the exact session price with the fishery before booking.",
+    bookingUrl: "https://menteith-fisheries.co.uk/online-booking/",
+    depthMapUrl: "https://menteith-fisheries.co.uk/wp-content/uploads/2023/10/Depth-map.jpg",
+    officialSource: {
+      label: "Lake of Menteith Fisheries — trout fishing and prices",
+      url: "https://menteith-fisheries.co.uk/trout-fishing/",
       checkedAt: "2026-12-05",
     },
   }
