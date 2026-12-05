@@ -12,6 +12,13 @@ type VerifiedVenueUpdate = Pick<
  */
 export const verifiedVenueUpdates: Record<string, VerifiedVenueUpdate> = {
   "rutland water": {
+    species: [
+      { name: "Rainbow trout", note: "Stocked by the fishery; fly fishing only." },
+      { name: "Brown trout", note: "A recognised fishery species; brown trout are protected by catch-and-release rules." },
+      { name: "Pike", note: "Targeted under separate seasonal predator permits." },
+      { name: "Perch", note: "Confirmed predator species." },
+      { name: "Zander", note: "A recognised predator species at Rutland." },
+    ],
     access: "Confirmed Anglian Water fishery. Bank and boat fly fishing for trout; separate predator permits and seasonal restrictions apply. Fish only permitted banks and follow the current rules.",
     ticketInfo:
       "2026 published trout day permits: £28 sporting (catch and release), £34 four-fish, or £40 eight-fish. Predator day permit: £34. Online day boat: £32; half day: £25. Check the booking page for current availability and any updated prices.",
@@ -23,6 +30,13 @@ export const verifiedVenueUpdates: Record<string, VerifiedVenueUpdate> = {
     },
   },
   "grafham water": {
+    species: [
+      { name: "Rainbow trout", note: "Stocked by the fishery." },
+      { name: "Brown trout", note: "Included in the operator's 2026 stocking programme." },
+      { name: "Pike", note: "Available under separate predator permits." },
+      { name: "Perch", note: "Confirmed predator species." },
+      { name: "Zander", note: "Confirmed predator species." },
+    ],
     access: "Confirmed Anglian Water fishery. Trout and predator fishing are available under separate permits, with boat and bank access subject to method-specific seasonal restrictions.",
     ticketInfo:
       "2026 published trout day permits across the Anglian Water fisheries include £28 sporting (catch and release), £34 four-fish, or £40 eight-fish. Predator day permit: £34. Online day boat: £32; half day: £25. Check the booking page for current availability and any updated prices.",
@@ -34,6 +48,12 @@ export const verifiedVenueUpdates: Record<string, VerifiedVenueUpdate> = {
     },
   },
   "pitsford water": {
+    species: [
+      { name: "Rainbow trout", note: "Stocked by the fishery." },
+      { name: "Brown trout", note: "Stocked by the fishery." },
+      { name: "Pike", note: "Available under separate predator permits and seasonal rules." },
+      { name: "Perch", note: "Confirmed predator species." },
+    ],
     access: "Confirmed Anglian Water fishery. Trout fishing is available from bank or boat; predator fishing has separate rules and restricted dates. Some reservoir areas are not open to anglers.",
     ticketInfo:
       "2026 published trout day permits: £28 sporting (catch and release), £34 four-fish, or £40 eight-fish. Boat hire and predator options are subject to availability and seasonal restrictions. Check the booking page for current prices and dates.",
@@ -45,13 +65,20 @@ export const verifiedVenueUpdates: Record<string, VerifiedVenueUpdate> = {
     },
   },
   "draycote water": {
+    species: [
+      { name: "Rainbow trout", note: "Stocked by the fishery." },
+      { name: "Brown trout", note: "Included in the operator's 2026 stocking programme." },
+      { name: "Pike", note: "Available under separate boat-only predator permits." },
+      { name: "Perch", note: "Included in the operator's predator fishery rules." },
+      { name: "Zander", note: "Included in the operator's predator fishery rules." },
+    ],
     access: "Confirmed fishery operated through Anglian Water Parks. Bank and boat trout fishing are advertised, with predator fishing also offered. Check the current permit and seasonal rules before travelling.",
     ticketInfo:
-      "Current Draycote-specific ticket price was not confirmed on the official fishery overview. Check the operator's live permit page before booking.",
+      "2026 predator day permit: £34. Day boat: £32; half day: £25. Predator season permit: £420 across the Anglian Water group waters. Trout day-ticket prices are listed on the operator's permit page. Predator fishing is boat-only and seasonal.",
     bookingUrl: "https://anglianwaterparks.co.uk/bookings-permit/select-permit",
     officialSource: {
-      label: "Anglian Water Parks — Draycote Water fishing",
-      url: "https://anglianwaterparks.co.uk/draycote-water/fishing",
+      label: "Anglian Water Parks — Draycote Water fishing and predator permits",
+      url: "https://anglianwaterparks.co.uk/draycote-water/predator-fishing",
       checkedAt: "2026-12-05",
     },
   },,
