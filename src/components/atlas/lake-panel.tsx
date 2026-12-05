@@ -238,6 +238,16 @@ export function LakePanel({ water, onBack }: { water: Water; onBack: () => void 
                 Check permits and book
               </a>
             ) : null}
+            {profile.pegMapUrl ? (
+              <a
+                className="inline-flex font-medium underline underline-offset-4"
+                href={profile.pegMapUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open official peg map
+              </a>
+            ) : null}
             <Fact label="Bank" value={profile.bank} />
             <Fact label="Boat" value={profile.boat} />
             <section>
