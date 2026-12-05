@@ -159,6 +159,20 @@ export function LakePanel({ water, onBack }: { water: Water; onBack: () => void 
               ) : null}
             </section>
             <p className="text-sm text-muted-foreground">{licenceLine(water.nation)}</p>
+            <section className="rounded-lg border border-border bg-card p-3 text-sm">
+              <h3 className="font-semibold">Check the source record</h3>
+              <p className="mt-1 text-muted-foreground">
+                The mapped name, position and surface area are inventory data, not confirmation that the water is a fishery or that fishing is permitted. Check the official UK Lakes Portal for the latest available lake record.
+              </p>
+              <a
+                className="mt-2 inline-flex font-medium underline underline-offset-4"
+                href="https://uklakes.ceh.ac.uk/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open UK Lakes Portal
+              </a>
+            </section>
           </div>
         ) : null}
 
