@@ -16,6 +16,7 @@ export type SpeciesNote = { name: string; note: string };
 export type Dossier = {
   ticketInfo?: string;
   bookingUrl?: string;
+  pegMapUrl?: string;
   officialSource?: { label: string; url: string; checkedAt: string };
   name: string;
   lat: number;
