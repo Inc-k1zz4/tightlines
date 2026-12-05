@@ -49,11 +49,19 @@ export function Shell() {
   }
   const [size, setSize] = useState<"all" | "tarn" | "lake" | "great">("all");
   const [guided, setGuided] = useState(false);
-  const [includeUnnamed, setIncludeUnnamed] = useState(() => window.localStorage.getItem("tightlines-include-unnamed") === "true");
+  const [includeUnnamed, setIncludeUnnamed] = useState(false);
+  const [unnamedPreferenceReady, setUnnamedPreferenceReady] = useState(false);
 
   useEffect(() => {
-    window.localStorage.setItem("tightlines-include-unnamed", String(includeUnnamed));
-  }, [includeUnnamed]);
+    setIncludeUnnamed(window.localStorage.getItem("tightlines-include-unnamed") === "true");
+    setUnnamedPreferenceReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (unnamedPreferenceReady) {
+      window.localStorage.setItem("tightlines-include-unnamed", String(includeUnnamed));
+    }
+  }, [includeUnnamed, unnamedPreferenceReady]);
   const [onlyFished, setOnlyFished] = useState(false);
   const [onlyWish, setOnlyWish] = useState(false);
   const [near, setNear] = useState<{ lat: number; lng: number } | null>(null);
