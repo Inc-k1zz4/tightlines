@@ -26,7 +26,7 @@ export function Shell() {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("tightlines-country");
-    if (saved && NATIONS.includes(saved as Nation)) setNation(saved as Nation);
+    if (saved && NATIONS.includes(saved as Nation)) chooseNation(saved as Nation);
     setCountryReady(true);
   }, []);
 
