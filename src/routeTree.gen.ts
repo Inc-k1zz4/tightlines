@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiMapStyleZXYRouteImport } from './routes/api/map/$style/$z/$x/$y'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMapStyleZXYRoute = ApiMapStyleZXYRouteImport.update({
+  id: '/api/map/$style/$z/$x/$y',
+  path: '/api/map/$style/$z/$x/$y',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/map/$style/$z/$x/$y': typeof ApiMapStyleZXYRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/map/$style/$z/$x/$y': typeof ApiMapStyleZXYRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/map/$style/$z/$x/$y': typeof ApiMapStyleZXYRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/api/map/$style/$z/$x/$y'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/api/map/$style/$z/$x/$y'
+  id: '__root__' | '/' | '/api/map/$style/$z/$x/$y'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiMapStyleZXYRoute: typeof ApiMapStyleZXYRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +58,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/map/$style/$z/$x/$y': {
+      id: '/api/map/$style/$z/$x/$y'
+      path: '/api/map/$style/$z/$x/$y'
+      fullPath: '/api/map/$style/$z/$x/$y'
+      preLoaderRoute: typeof ApiMapStyleZXYRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiMapStyleZXYRoute: ApiMapStyleZXYRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

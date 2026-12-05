@@ -10,6 +10,7 @@ import {
 import L from "leaflet";
 import Supercluster from "supercluster";
 import type { Water } from "@/data/types";
+import { previewPathPrefix } from "@/lib/preview-path-prefix";
 import "leaflet/dist/leaflet.css";
 
 export type FlyTo = { id: string; lat: number; lng: number; zoom: number; token: number };
@@ -26,8 +27,11 @@ type Props = {
   onCentre: (centre: { lat: number; lng: number }) => void;
 };
 
-const CHART = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-const HILLS = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}";
+function tileRoot() {
+  if (typeof window === "undefined") return "/api/map";
+  const prefix = previewPathPrefix(window.location.hostname, window.location.pathname) ?? "";
+  return `${prefix}/api/map`;
+}
 
 function dot(kind: "known" | "plain" | "on") {
   return L.divIcon({
@@ -57,7 +61,7 @@ export function MapCanvas({ waters, selectedId, basemap, flyTo, onSelect, onBoun
     >
       <TileLayer
         key={basemap}
-        url={basemap === "chart" ? CHART : HILLS}
+        url={`${tileRoot()}/${basemap}/{z}/{x}/{y}`}
         attribution={
           basemap === "chart"
             ? "&copy; OpenStreetMap &copy; CARTO"
