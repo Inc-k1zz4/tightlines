@@ -124,6 +124,22 @@ export function LakePanel({ water, onBack }: { water: Water; onBack: () => void 
                 <Fact label="Mapped as" value={water.name} />
               ) : null}
             </dl>
+            {profile.officialSource ? (
+              <section className="rounded-lg border border-border bg-card p-3 text-sm">
+                <h3 className="font-semibold">Official fishery information</h3>
+                <a
+                  className="mt-1 inline-flex font-medium underline underline-offset-4"
+                  href={profile.officialSource.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {profile.officialSource.label}
+                </a>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Checked {profile.officialSource.checkedAt}
+                </p>
+              </section>
+            ) : null}
             <div>
               <h3 className="mb-2 text-sm font-semibold">Usually worth the trip</h3>
               <div className="flex flex-wrap gap-1">
@@ -211,6 +227,17 @@ export function LakePanel({ water, onBack }: { water: Water; onBack: () => void 
         {tab === "bank" ? (
           <div className="grid gap-4 text-sm">
             <Fact label="Access" value={profile.access} />
+            {profile.ticketInfo ? <Fact label="Tickets and prices" value={profile.ticketInfo} /> : null}
+            {profile.bookingUrl ? (
+              <a
+                className="inline-flex font-medium underline underline-offset-4"
+                href={profile.bookingUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Check permits and book
+              </a>
+            ) : null}
             <Fact label="Bank" value={profile.bank} />
             <Fact label="Boat" value={profile.boat} />
             <section>
