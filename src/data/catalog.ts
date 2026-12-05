@@ -1,6 +1,7 @@
 import { briefs } from "./briefings";
 import { dossiers } from "./dossiers";
 import { lakes } from "./lakes";
+import { verifiedVenueUpdates } from "./verified-fisheries";
 import type { Dossier, Nation, Water } from "./types";
 import { haversineKm } from "@/lib/geo";
 
@@ -112,7 +113,11 @@ export function displayName(water: Water) {
 }
 
 export function fishingProfile(water: Water): Dossier {
-  if (water.dossier) return water.dossier;
+  const key = norm(water.dossier?.name ?? water.name);
+  const verified = verifiedVenueUpdates[key];
+  if (water.dossier) {
+    return verified ? { ...water.dossier, ...verified } : water.dossier;
+  }
   const brief = briefs[water.tag] ?? briefs.ll;
   const size =
     water.ha >= 1000
@@ -122,7 +127,7 @@ export function fishingProfile(water: Water): Dossier {
         : water.ha > 0
           ? `${water.name} is small enough to learn in a day, if the banks are actually open.`
           : `${water.name} is on the map, but this inventory has no area for it.`;
-  return {
+  const profile: Dossier = {
     name: water.name,
     lat: water.lat,
     lng: water.lng,
@@ -133,6 +138,7 @@ export function fishingProfile(water: Water): Dossier {
       ...brief.watchouts,
     ],
   };
+  return verified ? { ...profile, ...verified } : profile;
 }
 
 export type Bounds = { west: number; south: number; east: number; north: number };
