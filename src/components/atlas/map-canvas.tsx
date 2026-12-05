@@ -33,7 +33,7 @@ function tileRoot() {
   return `${prefix}/api/map`;
 }
 
-function dot(kind: "known" | "plain" | "on") {
+function dot(kind: "known" | "plain" | "unnamed" | "on") {
   return L.divIcon({
     className: "tl-icon",
     html: `<span class="tl-dot" data-k="${kind}"></span>`,
@@ -42,11 +42,12 @@ function dot(kind: "known" | "plain" | "on") {
   });
 }
 
-type PointProps = { id: string; known: number; cluster?: boolean; cluster_id?: number; point_count?: number };
+type PointProps = { id: string; known: number; unnamed: number; cluster?: boolean; cluster_id?: number; point_count?: number };
 
 export function MapCanvas({ waters, selectedId, basemap, flyTo, onSelect, onBounds, onCentre }: Props) {
   const known = useMemo(() => dot("known"), []);
   const plain = useMemo(() => dot("plain"), []);
+  const unnamed = useMemo(() => dot("unnamed"), []);
   const on = useMemo(() => dot("on"), []);
 
   return (
@@ -79,6 +80,7 @@ export function MapCanvas({ waters, selectedId, basemap, flyTo, onSelect, onBoun
         onCentre={onCentre}
         known={known}
         plain={plain}
+        unnamed={unnamed}
         on={on}
       />
     </MapContainer>
@@ -94,8 +96,9 @@ function Clusters({
   onCentre,
   known,
   plain,
+  unnamed,
   on,
-}: Omit<Props, "basemap"> & { known: L.DivIcon; plain: L.DivIcon; on: L.DivIcon }) {
+}: Omit<Props, "basemap"> & { known: L.DivIcon; plain: L.DivIcon; unnamed: L.DivIcon; on: L.DivIcon }) {
   const map = useMap();
   const seenFly = useRef<number | null>(null);
   const clusterIcons = useRef(new Map<number, L.DivIcon>());
@@ -105,7 +108,7 @@ function Clusters({
     group.load(
       waters.map((water) => ({
         type: "Feature" as const,
-        properties: { id: water.id, known: water.dossier ? 1 : 0 },
+        properties: { id: water.id, known: water.dossier ? 1 : 0, unnamed: !water.name.trim() || /^unnamed(?:\\s|$)/i.test(water.name) ? 1 : 0 },
         geometry: { type: "Point" as const, coordinates: [water.lng, water.lat] as [number, number] },
       })),
     );
@@ -186,7 +189,7 @@ function Clusters({
           <Marker
             key={props.id}
             position={[lat, lng]}
-            icon={props.known ? known : plain}
+            icon={props.unnamed ? unnamed : props.known ? known : plain}
             eventHandlers={{ click: () => onSelect(props.id) }}
           />
         );
