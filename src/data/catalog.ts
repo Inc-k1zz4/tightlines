@@ -103,7 +103,7 @@ export const catalog = buildCatalog();
 
 export function isUnnamedWater(water: Water) {
   const name = water.name.trim();
-  return !name || /^unnamed(?:\\s|$)/i.test(name);
+  return !name || /^unnamed(?:\s|$)/i.test(name);
 }
 
 export function displayName(water: Water) {
