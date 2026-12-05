@@ -49,6 +49,11 @@ export function Shell() {
   }
   const [size, setSize] = useState<"all" | "tarn" | "lake" | "great">("all");
   const [guided, setGuided] = useState(false);
+  const [includeUnnamed, setIncludeUnnamed] = useState(() => window.localStorage.getItem("tightlines-include-unnamed") === "true");
+
+  useEffect(() => {
+    window.localStorage.setItem("tightlines-include-unnamed", String(includeUnnamed));
+  }, [includeUnnamed]);
   const [onlyFished, setOnlyFished] = useState(false);
   const [onlyWish, setOnlyWish] = useState(false);
   const [near, setNear] = useState<{ lat: number; lng: number } | null>(null);
@@ -99,8 +104,8 @@ export function Shell() {
   }, [onlyFished, onlyWish, fishedIds, wishIds]);
 
   const filtered = useMemo(
-    () => filterWaters(waters, { query, nation, size, guided, ids: idFilter, near }),
-    [waters, query, nation, size, guided, idFilter, near],
+    () => filterWaters(waters, { query, nation, size, guided, ids: idFilter, near, includeUnnamed }),
+    [waters, query, nation, size, guided, idFilter, near, includeUnnamed],
   );
 
   const listed = useMemo(() => {
@@ -290,6 +295,14 @@ export function Shell() {
                 </button>
                 <button
                   type="button"
+                  className={includeUnnamed ? "chip chip-on" : "chip"}
+                  aria-pressed={includeUnnamed}
+                  onClick={() => setIncludeUnnamed((v) => !v)}
+                >
+                  {includeUnnamed ? "Unnamed included" : "Include unnamed lakes"}
+                </button>
+                <button
+                  type="button"
                   className={onlyFished ? "chip chip-on" : "chip"}
                   onClick={() => setOnlyFished((v) => !v)}
                 >
@@ -315,6 +328,7 @@ export function Shell() {
                         <span className="block font-medium">{displayName(water)}</span>
                         <span className="block text-sm text-muted-foreground">
                           {water.nation} · {formatHa(water.ha)}
+                          {water.name.trim() === "" || /^unnamed(?:\\s|$)/i.test(water.name) ? " · unnamed inventory water" : ""}
                           {water.dossier ? " · guide" : ""}
                           {fishedIds.has(water.id) ? " · fished" : ""}
                         </span>
