@@ -108,7 +108,7 @@ function Clusters({
     group.load(
       waters.map((water) => ({
         type: "Feature" as const,
-        properties: { id: water.id, known: water.dossier ? 1 : 0, unnamed: !water.name.trim() || /^unnamed(?:\\s|$)/i.test(water.name) ? 1 : 0 },
+        properties: { id: water.id, known: water.dossier ? 1 : 0, unnamed: !water.name.trim() || /^unnamed(?:\s|$)/i.test(water.name) ? 1 : 0 },
         geometry: { type: "Point" as const, coordinates: [water.lng, water.lat] as [number, number] },
       })),
     );
