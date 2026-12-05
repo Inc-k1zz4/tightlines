@@ -37,6 +37,29 @@ The source dataset includes WBIDs and computed area/perimeter, and notes that po
 - The 326 site dossiers are editorial fishing guides, not fields supplied by the spatial inventory. Their access, rules, species and facilities need individual source verification and dated citations before being represented as confirmed current facts.
 - Generic regional briefings are deliberately labelled as patterns, not site-specific facts.
 
+## Fishery-source enrichment — first batch
+
+As of 5 December 2026, 14 named fishery profiles have been linked to operator or fishery sources in `src/data/verified-fisheries.ts`:
+
+- Rutland Water
+- Grafham Water
+- Pitsford Water
+- Draycote Water
+- Chew Valley Lake
+- Blagdon Lake
+- Bewl Water
+- Farmoor Reservoir
+- Llyn Brenig
+- Alton Water
+- Kielder Water
+- Llyn Clywedog
+- Lake Vyrnwy
+- Lake of Menteith
+
+The enriched fields include confirmed fishery status, operator-described species, access notes, dated source links, published ticket information where available, and direct permit links. Official peg, fishery and depth maps are linked where a source publishes them. Prices are explicitly labelled by season/year; they must not be treated as live quotes if the operator has since changed them.
+
+The remaining dossiers and inventory records are not thereby verified. No source is inferred from a nearby venue or from a generic waterbody category.
+
 ## User-facing changes
 
 Lake profiles now link to the UK Lakes Portal so users can check the underlying source record. The profile explicitly distinguishes inventory data from confirmation of fishing rights or fishery status.
