@@ -146,6 +146,14 @@
   background: #6d7b72;
 }
 
+.tl-dot[data-k="unnamed"] {
+  width: 10px;
+  height: 10px;
+  margin: 2px;
+  background: #b08a55;
+  border: 2px dashed #faf8f4;
+}
+
 .tl-dot[data-k="on"] {
   width: 16px;
   height: 16px;
