@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import {
-  addPartyCatch, assignPartyPeg, createFishingParty, decidePartyJoinRequest,
+  addPartyCatch, assignPartyPeg, checkInParty, createFishingParty, decidePartyJoinRequest,
   getPartyDetail, listLakeParties, postPartyMessage, requestToJoinParty,
 } from "@/lib/fishing-parties";
 import type { Water } from "@/data/types";
@@ -56,6 +56,16 @@ export function FishingParties({water}:{water:Water}){
   useEffect(()=>{void refreshList();const timer=window.setInterval(()=>void refreshList(),20000);return()=>window.clearInterval(timer);},[refreshList]);
   useEffect(()=>{if(!selected){setDetail(null);return;}void refreshDetail(selected);const timer=window.setInterval(()=>void refreshDetail(selected),12000);return()=>window.clearInterval(timer);},[selected,refreshDetail]);
 
+  async function gpsCheckIn(partyId:string){
+    if(!navigator.geolocation){setError("Location is not available in this browser.");return;}
+    setBusy(true);setError("");setNotice("");
+    navigator.geolocation.getCurrentPosition(async position=>{
+      try{await checkInParty({data:{partyId,latitude:position.coords.latitude,longitude:position.coords.longitude}});setNotice("GPS check-in confirmed.");await refreshDetail(partyId);}
+      catch(e){setError(e instanceof Error?e.message:"GPS check-in failed.");}
+      finally{setBusy(false);}
+    },()=>{setError("Location permission was denied. Allow location access to check in.");setBusy(false);},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+  }
+
   async function run(action:()=>Promise<unknown>,success:string){
     setBusy(true);setError("");setNotice("");
     try{await action();setNotice(success);await refreshList();if(selected)await refreshDetail(selected);}
@@ -66,7 +76,7 @@ export function FishingParties({water}:{water:Water}){
   async function create(){
     if(!name.trim())return;
     await run(async()=>{
-      const result=await createFishingParty({data:{lakeId:water.id,lakeName:water.name,name,description,startsAt:new Date(start).toISOString(),endsAt:new Date(end).toISOString(),maxSwims:swims,displayName}});
+      const result=await createFishingParty({data:{lakeId:water.id,lakeName:water.name,lakeLat:water.lat,lakeLng:water.lng,name,description,startsAt:new Date(start).toISOString(),endsAt:new Date(end).toISOString(),maxSwims:swims,displayName}});
       setName("");setDescription("");setShowCreate(false);setSelected((result as {id:string}).id);
     },"Party created.");
   }
@@ -104,7 +114,7 @@ export function FishingParties({water}:{water:Water}){
       <div><h5 className="mb-2 text-sm font-semibold">Anglers</h5><div className="grid gap-1">{detail.members.map(m=><div key={m.display_name} className="flex items-center justify-between gap-2 text-sm"><span>{m.display_name}{m.role==="organiser"?" · organiser":""}</span><span className="text-xs text-muted-foreground">{m.peg_label||"No swim assigned"}</span></div>)}</div>
         {detail.isOrganiser&&detail.members.map(m=><form key={m.display_name} className="mt-1 flex gap-2" onSubmit={e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const peg=String(fd.get("peg"));if(peg)void run(()=>assignPartyPeg({data:{partyId:detail.party.id,userId:m.user_id,pegLabel:peg}}),"Swim updated.");}}><span className="flex-1 text-xs">{m.display_name}</span><select className="field max-w-28" name="peg" defaultValue={m.peg_label||""}><option value="">Unassigned</option>{Array.from({length:detail.party.max_swims},(_,i)=><option key={i} value={"Peg "+(i+1)}>Peg {i+1}</option>)}</select><button className="text-xs underline" type="submit">Assign</button></form>)}
       </div>
-      {!detail.isMember?<button className="btn-primary" type="button" disabled={busy} onClick={()=>void run(()=>requestToJoinParty({data:{partyId:detail.party.id,displayName,message:""}}),"Join request sent to the organiser.")}>Request to join</button>:null}
+      {detail.isMember&&!detail.members.find(m=>m.user_id===user?.id)?.checked_in_at?<button className="btn-primary" type="button" disabled={busy} onClick={()=>void gpsCheckIn(detail.party.id)}>Check in at this lake</button>:null}\n      {detail.isMember&&detail.members.find(m=>m.user_id===user?.id)?.checked_in_at?<p className="text-xs text-muted-foreground">✓ GPS check-in confirmed</p>:null}\n      {!detail.isMember?<button className="btn-primary" type="button" disabled={busy} onClick={()=>void run(()=>requestToJoinParty({data:{partyId:detail.party.id,displayName,message:""}}),"Join request sent to the organiser.")}>Request to join</button>:null}
       {detail.isOrganiser&&detail.requests.length?<div><h5 className="mb-2 text-sm font-semibold">Join requests</h5>{detail.requests.map(r=><div key={r.id} className="flex items-center justify-between gap-2 border-b border-border py-2 text-sm"><span>{r.display_name}</span><span className="flex gap-2"><button className="text-xs underline" onClick={()=>void run(()=>decidePartyJoinRequest({data:{requestId:r.id,accept:true}}),"Angler accepted.")}>Accept</button><button className="text-xs underline" onClick={()=>void run(()=>decidePartyJoinRequest({data:{requestId:r.id,accept:false}}),"Request declined.")}>Decline</button></span></div>)}</div>:null}
       <div><h5 className="mb-2 text-sm font-semibold">Catch leaderboard</h5>{detail.catches.length?detail.catches.map((c,i)=><div key={c.id} className="flex items-center justify-between gap-2 border-b border-border py-2 text-sm"><span>{i+1}. {c.display_name} · {c.species}</span><strong>{weightLabel(c.weight_grams)}</strong></div>):<p className="text-xs text-muted-foreground">No catches recorded yet.</p>}</div>
       {detail.isMember?<form className="grid gap-2 rounded-lg border border-border p-2" onSubmit={e=>{e.preventDefault();void run(()=>addPartyCatch({data:{partyId:detail.party.id,displayName,species,weightGrams:weight.trim()?Math.round(Number(weight)*1000):null,photoUrl:photoUrl||undefined}}),"Catch added to the leaderboard.");setSpecies("");setWeight("");setPhotoUrl("");}}><h5 className="text-sm font-semibold">Add a catch</h5><input className="field" value={species} onChange={e=>setSpecies(e.target.value)} placeholder="Species"/><input className="field" type="number" min="0" step="0.01" value={weight} onChange={e=>setWeight(e.target.value)} placeholder="Weight in kg"/><input className="field" type="url" value={photoUrl} onChange={e=>setPhotoUrl(e.target.value)} placeholder="Photo URL (optional)"/><button className="btn-ghost" disabled={busy||!species.trim()} type="submit">Add catch</button></form>:null}
