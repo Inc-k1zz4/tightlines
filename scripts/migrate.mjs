@@ -44,7 +44,17 @@ async function main() {
     return;
   }
 
-  const pool = new pg.Pool({ connectionString: databaseUrl, max: 1 });
+  const migrationUrl = new URL(databaseUrl);
+if (
+  migrationUrl.searchParams.get("sslmode") === "require" &&
+  !migrationUrl.searchParams.has("uselibpqcompat")
+) {
+  // pg-connection-string v2 treats "require" as verify-full by default;
+  // Supabase's pooler certificates are self-signed, so preserve libpq's
+  // encrypted-but-not-CA-verified semantics for this explicit mode.
+  migrationUrl.searchParams.set("uselibpqcompat", "true");
+}
+const pool = new pg.Pool({ connectionString: migrationUrl.toString(), max: 1 });
   const client = await pool.connect();
   try {
     await client.query(
