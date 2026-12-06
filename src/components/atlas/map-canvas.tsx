@@ -42,9 +42,9 @@ function dot(kind: "known" | "plain" | "unnamed" | "on") {
   });
 }
 
-type PointProps = { id: string; known: number; unnamed: number; cluster?: boolean; cluster_id?: number; point_count?: number };
+type PointProps = { id: string; known: number; unnamed: number; partyStatus?: "live" | "upcoming"; cluster?: boolean; cluster_id?: number; point_count?: number };
 
-export function MapCanvas({ waters, selectedId, basemap, flyTo, onSelect, onBounds, onCentre }: Props) {
+export function MapCanvas({ waters, partyStatuses, selectedId, basemap, flyTo, onSelect, onBounds, onCentre }: Props) {
   const known = useMemo(() => dot("known"), []);
   const plain = useMemo(() => dot("plain"), []);
   const unnamed = useMemo(() => dot("unnamed"), []);
@@ -113,7 +113,7 @@ function Clusters({
       })),
     );
     return group;
-  }, [waters]);
+  }, [waters, partyStatuses]);
 
   const [clusters, setClusters] = useState<ReturnType<typeof index.getClusters>>([]);
 
@@ -189,7 +189,7 @@ function Clusters({
           <Marker
             key={props.id}
             position={[lat, lng]}
-            icon={props.unnamed ? unnamed : props.known ? known : plain}
+            icon={props.partyStatus === "live" ? dot("party-live") : props.partyStatus === "upcoming" ? dot("party-upcoming") : props.unnamed ? unnamed : props.known ? known : plain}
             eventHandlers={{ click: () => onSelect(props.id) }}
           />
         );
