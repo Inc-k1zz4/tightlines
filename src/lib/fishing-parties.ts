@@ -35,9 +35,9 @@ export const createFishingParty = createServerFn({ method: "POST" })
     if(new Date(data.endsAt)<=new Date(data.startsAt)) throw new Error("End date must be after start date.");
     const sql=await getSql();
     const rows=await sql.query<{id:string}>(`insert into fishing_parties
-      (lake_id,lake_name,name,description,starts_at,ends_at,max_swims,organiser_id)
-      values($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
-      [data.lakeId,data.lakeName,data.name,data.description,data.startsAt,data.endsAt,data.maxSwims,context.userId]);
+      (lake_id,lake_name,lake_lat,lake_lng,name,description,starts_at,ends_at,max_swims,organiser_id)
+      values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
+      [data.lakeId,data.lakeName,data.lakeLat,data.lakeLng,data.name,data.description,data.startsAt,data.endsAt,data.maxSwims,context.userId]);
     const id=rows[0].id;
     await sql.query(`insert into fishing_party_members(party_id,user_id,display_name,role)
       values($1,$2,$3,'organiser') on conflict do nothing`,[id,context.userId,data.displayName]);
