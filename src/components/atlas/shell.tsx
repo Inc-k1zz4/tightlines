@@ -15,11 +15,27 @@ import { AtlasMap } from "./map-view";
 import type { FlyTo } from "./map-canvas";
 import { JourneyPanel } from "./journey-panel";
 import { LakePanel } from "./lake-panel";
+import { listMapFishingParties } from "@/lib/fishing-parties";
 
 const NATIONS: Array<Nation | "All"> = ["All", "England", "Scotland", "Wales", "Northern Ireland"];
 
 export function Shell() {
   const [view, setView] = useState<"atlas" | "journey">("atlas");
+  const [partyStatuses, setPartyStatuses] = useState<Record<string, "live" | "upcoming">>({});
+
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      try {
+        const rows = await listMapFishingParties();
+        if (!active) return;
+        setPartyStatuses(Object.fromEntries((rows as Array<{lake_id:string;party_status:"live"|"upcoming"}>).map((row) => [row.lake_id, row.party_status])));
+      } catch { /* The atlas remains usable when party data is unavailable. */ }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 20000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
   const [query, setQuery] = useState("");
   const [nation, setNation] = useState<Nation | "All">("All");
   const [countryReady, setCountryReady] = useState(false);
@@ -202,6 +218,7 @@ export function Shell() {
         <div className="absolute inset-0 md:left-96">
           <AtlasMap
             waters={filtered}
+            partyStatuses={partyStatuses}
             selectedId={selectedId}
             basemap={basemap}
             flyTo={flyTo}

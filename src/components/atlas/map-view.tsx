@@ -7,6 +7,7 @@ type Bounds = { west: number; south: number; east: number; north: number };
 
 export type AtlasMapProps = {
   waters: Water[];
+  partyStatuses: Record<string, "live" | "upcoming">;
   selectedId: string | null;
   basemap: "chart" | "hills";
   flyTo: FlyTo | null;

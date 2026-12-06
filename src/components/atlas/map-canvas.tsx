@@ -19,6 +19,7 @@ type Bounds = { west: number; south: number; east: number; north: number };
 
 type Props = {
   waters: Water[];
+  partyStatuses: Record<string, "live" | "upcoming">;
   selectedId: string | null;
   basemap: "chart" | "hills";
   flyTo: FlyTo | null;
@@ -33,7 +34,7 @@ function tileRoot() {
   return `${prefix}/api/map`;
 }
 
-function dot(kind: "known" | "plain" | "unnamed" | "on") {
+function dot(kind: "known" | "plain" | "unnamed" | "on" | "party-live" | "party-upcoming") {
   return L.divIcon({
     className: "tl-icon",
     html: `<span class="tl-dot" data-k="${kind}"></span>`,
@@ -42,9 +43,9 @@ function dot(kind: "known" | "plain" | "unnamed" | "on") {
   });
 }
 
-type PointProps = { id: string; known: number; unnamed: number; cluster?: boolean; cluster_id?: number; point_count?: number };
+type PointProps = { id: string; known: number; unnamed: number; partyStatus?: "live" | "upcoming"; cluster?: boolean; cluster_id?: number; point_count?: number };
 
-export function MapCanvas({ waters, selectedId, basemap, flyTo, onSelect, onBounds, onCentre }: Props) {
+export function MapCanvas({ waters, partyStatuses, selectedId, basemap, flyTo, onSelect, onBounds, onCentre }: Props) {
   const known = useMemo(() => dot("known"), []);
   const plain = useMemo(() => dot("plain"), []);
   const unnamed = useMemo(() => dot("unnamed"), []);
@@ -73,6 +74,7 @@ export function MapCanvas({ waters, selectedId, basemap, flyTo, onSelect, onBoun
       <AttributionControl position="bottomright" prefix={false} />
       <Clusters
         waters={waters}
+        partyStatuses={partyStatuses}
         selectedId={selectedId}
         flyTo={flyTo}
         onSelect={onSelect}
@@ -89,6 +91,7 @@ export function MapCanvas({ waters, selectedId, basemap, flyTo, onSelect, onBoun
 
 function Clusters({
   waters,
+  partyStatuses,
   selectedId,
   flyTo,
   onSelect,
@@ -108,12 +111,12 @@ function Clusters({
     group.load(
       waters.map((water) => ({
         type: "Feature" as const,
-        properties: { id: water.id, known: water.dossier ? 1 : 0, unnamed: !water.name.trim() || /^unnamed(?:\s|$)/i.test(water.name) ? 1 : 0 },
+        properties: { id: water.id, known: water.dossier ? 1 : 0, unnamed: !water.name.trim() || /^unnamed(?:\s|$)/i.test(water.name) ? 1 : 0, partyStatus: partyStatuses[water.id] },
         geometry: { type: "Point" as const, coordinates: [water.lng, water.lat] as [number, number] },
       })),
     );
     return group;
-  }, [waters]);
+  }, [waters, partyStatuses]);
 
   const [clusters, setClusters] = useState<ReturnType<typeof index.getClusters>>([]);
 
@@ -189,7 +192,7 @@ function Clusters({
           <Marker
             key={props.id}
             position={[lat, lng]}
-            icon={props.unnamed ? unnamed : props.known ? known : plain}
+            icon={props.partyStatus === "live" ? dot("party-live") : props.partyStatus === "upcoming" ? dot("party-upcoming") : props.unnamed ? unnamed : props.known ? known : plain}
             eventHandlers={{ click: () => onSelect(props.id) }}
           />
         );

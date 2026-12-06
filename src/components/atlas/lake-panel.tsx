@@ -4,6 +4,7 @@ import type { Water } from "@/data/types";
 import { compass, formatHa, formatWeight, licenceLine, solunar } from "@/lib/geo";
 import { useJourney, type Session } from "@/lib/journey";
 import { SessionForm } from "./session-form";
+import { FishingParties } from "./fishing-parties";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const TABS = [
@@ -11,6 +12,7 @@ const TABS = [
   ["fishing", "Fishing"],
   ["bank", "Bank"],
   ["yours", "Yours"],
+  ["parties", "Parties"],
 ] as const;
 
 type Tab = (typeof TABS)[number][0];
@@ -304,6 +306,8 @@ export function LakePanel({ water, onBack }: { water: Water; onBack: () => void 
             </section>
           </div>
         ) : null}
+
+        {tab === "parties" ? <FishingParties water={water} /> : null}
 
         {tab === "yours" ? (
           <Yours
