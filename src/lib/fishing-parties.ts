@@ -50,9 +50,11 @@ export const requestToJoinParty = createServerFn({ method: "POST" })
   .inputValidator(partyId.extend({displayName:identity.shape.displayName,message:z.string().max(300).default("")}))
   .handler(async ({data,context}) => {
     const sql=await getSql();
-    const rows=await sql.query<{organiser_id:string}>(`select organiser_id from fishing_parties where id=$1 and status in ('scheduled','live') and visibility='public'`,[data.partyId]);
+    const rows=await sql.query<{organiser_id:string}>(`select organiser_id from fishing_parties where id=$1 and status in ('scheduled','live') and visibility='public' and ends_at>now()`,[data.partyId]);
     if(!rows[0]) throw new Error("This party is no longer available.");
     if(rows[0].organiser_id===context.userId) throw new Error("You already organise this party.");
+    const existing=await sql.query<DbRow>(`select 1 as present from fishing_party_members where party_id=$1 and user_id=$2`,[data.partyId,context.userId]);
+    if(existing.length) throw new Error("You are already a member of this party.");
     await sql.query<DbRow>(`insert into fishing_party_join_requests(party_id,user_id,display_name,message)
       values($1,$2,$3,$4) on conflict(party_id,user_id) do update set status='pending',message=excluded.message,created_at=now(),decided_at=null`,
       [data.partyId,context.userId,data.displayName,data.message]);
@@ -85,9 +87,15 @@ export const decidePartyJoinRequest = createServerFn({method:"POST"})
     if(!rows[0]) throw new Error("Join request not found.");
     const r=rows[0];
     if(data.accept){
-      const cap=await sql.query<{available:number}>(`select p.max_swims-count(m.user_id) as available from fishing_parties p left join fishing_party_members m on m.party_id=p.id where p.id=$1 group by p.id`,[r.party_id]);
-      if((cap[0]?.available??0)<=0) throw new Error("No swims are currently available.");
-      await sql.query<DbRow>(`insert into fishing_party_members(party_id,user_id,display_name) values($1,$2,$3) on conflict do nothing`,[r.party_id,r.user_id,r.display_name]);
+      const added=await sql.query<{user_id:string}>(`with locked_party as (
+        select id,max_swims from fishing_parties where id=$1 and ends_at>now() for update
+      ), inserted as (
+        insert into fishing_party_members(party_id,user_id,display_name)
+        select $1,$2,$3 from locked_party
+        where (select count(*) from fishing_party_members where party_id=$1)<locked_party.max_swims
+        on conflict do nothing returning user_id
+      ) select user_id from inserted`,[r.party_id,r.user_id,r.display_name]);
+      if(!added.length) throw new Error("The party has ended, is full, or this angler is already a member.");
     }
     await sql.query<DbRow>(`update fishing_party_join_requests set status=$2,decided_at=now() where id=$1`,[data.requestId,data.accept?"accepted":"declined"]);
     await sql.query<DbRow>(`insert into fishing_party_notifications(party_id,recipient_id,kind,payload) values($1,$2,$3,'{}'::jsonb)`,[r.party_id,r.user_id,data.accept?"join_accepted":"join_declined"]);
@@ -147,7 +155,7 @@ export const checkInParty = createServerFn({method:"POST"})
   .inputValidator(partyId.extend({latitude:z.number().min(-90).max(90),longitude:z.number().min(-180).max(180)}))
   .handler(async ({data,context})=>{
     const sql=await getSql();
-    const party=await sql.query<{lake_lat:number|null;lake_lng:number|null}>(`select lake_lat,lake_lng from fishing_parties where id=$1 and status in ('scheduled','live')`,[data.partyId]);
+    const party=await sql.query<{lake_lat:number|null;lake_lng:number|null}>(`select lake_lat,lake_lng from fishing_parties where id=$1 and status in ('scheduled','live') and starts_at<=now() and ends_at>=now()`,[data.partyId]);
     if(!party[0]||party[0].lake_lat==null||party[0].lake_lng==null) throw new Error("This party does not have a mapped lake location for GPS check-in.");
     const [lat,lng]=[party[0].lake_lat,party[0].lake_lng];
     const distance=await sql.query<{metres:number}>(`select (6371000*2*asin(sqrt(power(sin(radians($1-$3)/2),2)+cos(radians($3))*cos(radians($1))*power(sin(radians($2-$4)/2),2)))) as metres`,[data.latitude,data.longitude,lat,lng]);
