@@ -20,18 +20,43 @@ const messageInput = z.object({
   displayName: z.string().min(1).max(60),
 });
 
+type FishingPartyListRow = {
+  id: string;
+  organiserId: string;
+  organiserName: string;
+  waterId: string;
+  waterName: string;
+  title: string;
+  description: string;
+  startsAt: string;
+  endsAt: string | null;
+  maxAnglers: number;
+  status: string;
+  createdAt: string;
+  memberCount: number;
+  isMember: boolean;
+  isCheckedIn: boolean;
+};
+
+type FishingPartyMessageRow = {
+  id: string;
+  displayName: string;
+  message: string;
+  createdAt: string;
+};
+
 export const listFishingParties = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const sql = await getSql();
-    const rows = await sql.query(
+    const rows = await sql.query<FishingPartyListRow>(
       `SELECT p.id, p.organiser_id AS "organiserId", p.organiser_name AS "organiserName",
         p.water_id AS "waterId", p.water_name AS "waterName", p.title, p.description,
-        p.starts_at AS "startsAt", p.ends_at AS "endsAt", p.max_anglers AS "maxAnglers",
-        p.status, p.created_at AS "createdAt",
+        p.starts_at::text AS "startsAt", p.ends_at::text AS "endsAt", p.max_anglers AS "maxAnglers",
+        p.status, p.created_at::text AS "createdAt",
         COUNT(m.user_id) FILTER (WHERE m.status IN ('joined','checked_in'))::int AS "memberCount",
-        BOOL_OR(m.user_id = $1 AND m.status IN ('joined','checked_in')) AS "isMember",
-        BOOL_OR(m.user_id = $1 AND m.status = 'checked_in') AS "isCheckedIn"
+        COALESCE(BOOL_OR(m.user_id = $1 AND m.status IN ('joined','checked_in')), false) AS "isMember",
+        COALESCE(BOOL_OR(m.user_id = $1 AND m.status = 'checked_in'), false) AS "isCheckedIn"
        FROM fishing_parties p
        LEFT JOIN fishing_party_members m ON m.party_id = p.id
        WHERE p.status = 'open' AND p.starts_at > now() - interval '24 hours'
@@ -122,8 +147,8 @@ export const listFishingPartyMessages = createServerFn({ method: "GET" })
       [data.partyId, context.userId],
     );
     if (!membership.length) throw new Error("Join this party to view its chat.");
-    return sql.query(
-      `SELECT id, display_name AS "displayName", message, created_at AS "createdAt"
+    return sql.query<FishingPartyMessageRow>(
+      `SELECT id, display_name AS "displayName", message, created_at::text AS "createdAt"
        FROM fishing_party_messages WHERE party_id=$1 ORDER BY created_at DESC LIMIT 100`,
       [data.partyId],
     );
