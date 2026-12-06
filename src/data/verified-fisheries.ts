@@ -12,6 +12,7 @@ type VerifiedVenueUpdate = Pick<
  */
 export const verifiedVenueUpdates: Record<string, VerifiedVenueUpdate> = {
   "rutland water": {
+    fishery: "A large stocked trout reservoir with a separate seasonal predator fishery.",
     species: [
       { name: "Rainbow trout", note: "Stocked by the fishery; fly fishing only." },
       { name: "Brown trout", note: "A recognised fishery species; brown trout are protected by catch-and-release rules." },
@@ -30,6 +31,7 @@ export const verifiedVenueUpdates: Record<string, VerifiedVenueUpdate> = {
     },
   },
   "grafham water": {
+    fishery: "A stocked trout reservoir with separate predator fishing.",
     species: [
       { name: "Rainbow trout", note: "Stocked by the fishery." },
       { name: "Brown trout", note: "Included in the operator's 2026 stocking programme." },
@@ -48,6 +50,7 @@ export const verifiedVenueUpdates: Record<string, VerifiedVenueUpdate> = {
     },
   },
   "pitsford water": {
+    fishery: "A stocked trout reservoir with separate seasonal predator fishing.",
     species: [
       { name: "Rainbow trout", note: "Stocked by the fishery." },
       { name: "Brown trout", note: "Stocked by the fishery." },
@@ -65,6 +68,7 @@ export const verifiedVenueUpdates: Record<string, VerifiedVenueUpdate> = {
     },
   },
   "draycote water": {
+    fishery: "A stocked trout reservoir with a seasonal predator fishery.",
     species: [
       { name: "Rainbow trout", note: "Stocked by the fishery." },
       { name: "Brown trout", note: "Included in the operator's 2026 stocking programme." },
