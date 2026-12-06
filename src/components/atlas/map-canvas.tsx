@@ -33,7 +33,7 @@ function tileRoot() {
   return `${prefix}/api/map`;
 }
 
-function dot(kind: "known" | "plain" | "unnamed" | "on") {
+function dot(kind: "known" | "plain" | "unnamed" | "on" | "party-live" | "party-upcoming") {
   return L.divIcon({
     className: "tl-icon",
     html: `<span class="tl-dot" data-k="${kind}"></span>`,
