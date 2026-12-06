@@ -11,12 +11,13 @@ export const listLakeParties = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const sql = await getSql();
     return sql.query(
-      `select p.*,
+      `select p.id,p.lake_id,p.lake_name,p.name,p.description,p.starts_at,p.ends_at,p.max_swims,
+        case when p.starts_at<=now() and p.ends_at>=now() then 'live' else 'scheduled' end as status,
         count(m.user_id)::int as member_count,
         count(m.user_id)::int as occupied_swims,
         greatest(p.max_swims-count(m.user_id),0)::int as available_swims
        from fishing_parties p left join fishing_party_members m on m.party_id=p.id
-       where p.lake_id=$1 and p.visibility='public' and p.status in ('scheduled','live')
+       where p.lake_id=$1 and p.visibility='public' and p.status in ('scheduled','live') and p.ends_at>now()
        group by p.id order by p.starts_at asc`,
       [data.lakeId],
     );
