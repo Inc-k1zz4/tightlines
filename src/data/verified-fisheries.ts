@@ -81,7 +81,7 @@ export const verifiedVenueUpdates: Record<string, VerifiedVenueUpdate> = {
       url: "https://anglianwaterparks.co.uk/draycote-water/predator-fishing",
       checkedAt: "2026-12-05",
     },
-  },,
+  },
   "chew valley lake": {
     fishery: "Confirmed stocked trout fly fishery. Limited pike fishing is separately controlled and requires advance booking.",
     access: "Bristol Water permit required for angling. Bank and boat fishing are offered; access restrictions and exclusion zones apply. Public access is limited to designated paths and areas.",
