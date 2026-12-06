@@ -26,7 +26,7 @@ export const listLakeParties = createServerFn({ method: "GET" })
 export const createFishingParty = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .inputValidator(z.object({
-    lakeId:z.string().min(1).max(120), lakeName:z.string().min(1).max(120),
+    lakeId:z.string().min(1).max(120), lakeName:z.string().min(1).max(120), lakeLat:z.number().min(-90).max(90), lakeLng:z.number().min(-180).max(180),
     name:z.string().trim().min(3).max(80), description:z.string().max(1000).default(""),
     startsAt:z.string().datetime(), endsAt:z.string().datetime(),
     maxSwims:z.number().int().min(1).max(100).default(12), displayName:identity.shape.displayName,
@@ -139,4 +139,19 @@ export const listMapFishingParties = createServerFn({method:"GET"})
       from fishing_parties
       where visibility='public' and status in ('scheduled','live') and ends_at>now()
       group by lake_id`);
+  });
+
+export const checkInParty = createServerFn({method:"POST"})
+  .middleware([authMiddleware])
+  .inputValidator(partyId.extend({latitude:z.number().min(-90).max(90),longitude:z.number().min(-180).max(180)}))
+  .handler(async ({data,context})=>{
+    const sql=await getSql();
+    const party=await sql.query<{lake_lat:number|null;lake_lng:number|null}>(`select lake_lat,lake_lng from fishing_parties where id=$1 and status in ('scheduled','live')`,[data.partyId]);
+    if(!party[0]||party[0].lake_lat==null||party[0].lake_lng==null) throw new Error("This party does not have a mapped lake location for GPS check-in.");
+    const [lat,lng]=[party[0].lake_lat,party[0].lake_lng];
+    const distance=await sql.query<{metres:number}>(`select (6371000*2*asin(sqrt(power(sin(radians($1-$3)/2),2)+cos(radians($3))*cos(radians($1))*power(sin(radians($2-$4)/2),2)))) as metres`,[data.latitude,data.longitude,lat,lng]);
+    if((distance[0]?.metres??999999)>800) throw new Error("You appear to be more than 800 metres from this lake. Check-in is available when you arrive at the venue.");
+    const member=await sql.query(`update fishing_party_members set checked_in_at=now(),checkin_lat=$3,checkin_lng=$4 where party_id=$1 and user_id=$2 returning user_id`,[data.partyId,context.userId,data.latitude,data.longitude]);
+    if(!member.length) throw new Error("Join the party before checking in.");
+    return {ok:true};
   });
