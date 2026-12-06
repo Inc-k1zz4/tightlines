@@ -3,7 +3,7 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import {
   addPartyCatch, assignPartyPeg, createFishingParty, decidePartyJoinRequest,
   getPartyDetail, listLakeParties, postPartyMessage, requestToJoinParty,
-} from "@/lib/fishing-parties.server";
+} from "@/lib/fishing-parties";
 import type { Water } from "@/data/types";
 
 type Party = {
