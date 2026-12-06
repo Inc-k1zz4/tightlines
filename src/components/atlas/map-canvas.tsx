@@ -19,6 +19,7 @@ type Bounds = { west: number; south: number; east: number; north: number };
 
 type Props = {
   waters: Water[];
+  partyStatuses: Record<string, "live" | "upcoming">;
   selectedId: string | null;
   basemap: "chart" | "hills";
   flyTo: FlyTo | null;
@@ -73,6 +74,7 @@ export function MapCanvas({ waters, partyStatuses, selectedId, basemap, flyTo, o
       <AttributionControl position="bottomright" prefix={false} />
       <Clusters
         waters={waters}
+        partyStatuses={partyStatuses}
         selectedId={selectedId}
         flyTo={flyTo}
         onSelect={onSelect}
@@ -89,6 +91,7 @@ export function MapCanvas({ waters, partyStatuses, selectedId, basemap, flyTo, o
 
 function Clusters({
   waters,
+  partyStatuses,
   selectedId,
   flyTo,
   onSelect,
