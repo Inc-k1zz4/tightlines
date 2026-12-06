@@ -93,7 +93,15 @@ function createNeonSql(): Promise<Sql> {
     types.setTypeParser(OID_INT8, Number);
     types.setTypeParser(OID_DATE, identity);
     types.setTypeParser(OID_INTERVAL, identity);
-    const pool = new Pool({ connectionString: databaseUrl });
+    const connectionUrl = new URL(databaseUrl);
+    if (
+      connectionUrl.searchParams.get("sslmode") === "require" &&
+      !connectionUrl.searchParams.has("uselibpqcompat")
+    ) {
+      // Match libpq's explicit "require" behavior for Supabase pooler URLs.
+      connectionUrl.searchParams.set("uselibpqcompat", "true");
+    }
+    const pool = new Pool({ connectionString: connectionUrl.toString() });
     return toSql(async <T>(text: string, params: unknown[]) => {
       const res = await pool.query(text, params);
       return res.rows as T[];
