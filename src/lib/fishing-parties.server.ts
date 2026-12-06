@@ -68,7 +68,7 @@ export const getPartyDetail = createServerFn({method:"GET"})
     if(!p[0]) throw new Error("Party not found.");
     const member=await sql.query(`select 1 from fishing_party_members where party_id=$1 and user_id=$2`,[data.partyId,context.userId]);
     const requests=await sql.query(`select id,display_name,message,created_at from fishing_party_join_requests where party_id=$1 and status='pending' and exists(select 1 from fishing_parties where id=$1 and organiser_id=$2) order by created_at`,[data.partyId,context.userId]);
-    const members=await sql.query(`select display_name,role,peg_label,checked_in_at from fishing_party_members where party_id=$1 order by joined_at nulls last,display_name`,[data.partyId]);
+    const members=await sql.query(`select user_id,display_name,role,peg_label,checked_in_at from fishing_party_members where party_id=$1 order by joined_at nulls last,display_name`,[data.partyId]);
     const catches=await sql.query(`select id,display_name,species,weight_grams,peg_label,photo_url,notes,caught_at from fishing_party_catches where party_id=$1 order by weight_grams desc nulls last,caught_at desc`,[data.partyId]);
     const messages=member.length?await sql.query(`select id,display_name,body,created_at from fishing_party_messages where party_id=$1 order by created_at desc limit 100`,[data.partyId]):[];
     return {party:p[0],members,requests,catches,messages,isMember:member.length>0,isOrganiser:p[0].organiser_id===context.userId};
