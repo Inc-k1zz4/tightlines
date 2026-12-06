@@ -13,10 +13,10 @@ export const listLakeParties = createServerFn({ method: "GET" })
     return sql.query(
       `select p.*,
         count(m.user_id)::int as member_count,
-        count(m.user_id) filter (where m.peg_label is not null)::int as occupied_swims,
-        greatest(p.max_swims-count(m.user_id) filter (where m.peg_label is not null),0)::int as available_swims
+        count(m.user_id)::int as occupied_swims,
+        greatest(p.max_swims-count(m.user_id),0)::int as available_swims
        from fishing_parties p left join fishing_party_members m on m.party_id=p.id
-       where p.lake_id=$1 and p.status in ('scheduled','live')
+       where p.lake_id=$1 and p.visibility='public' and p.status in ('scheduled','live')
        group by p.id order by p.starts_at asc`,
       [data.lakeId],
     );
@@ -64,7 +64,7 @@ export const getPartyDetail = createServerFn({method:"GET"})
   .inputValidator(partyId)
   .handler(async ({data,context})=>{
     const sql=await getSql();
-    const p=await sql.query(`select * from fishing_parties where id=$1`,[data.partyId]);
+    const p=await sql.query(`select * from fishing_parties where id=$1 and (visibility='public' or organiser_id=$2 or exists(select 1 from fishing_party_members where party_id=$1 and user_id=$2))`,[data.partyId,context.userId]);
     if(!p[0]) throw new Error("Party not found.");
     const member=await sql.query(`select 1 from fishing_party_members where party_id=$1 and user_id=$2`,[data.partyId,context.userId]);
     const requests=await sql.query(`select id,display_name,message,created_at from fishing_party_join_requests where party_id=$1 and status='pending' and exists(select 1 from fishing_parties where id=$1 and organiser_id=$2) order by created_at`,[data.partyId,context.userId]);
@@ -83,7 +83,7 @@ export const decidePartyJoinRequest = createServerFn({method:"POST"})
     if(!rows[0]) throw new Error("Join request not found.");
     const r=rows[0];
     if(data.accept){
-      const cap=await sql.query<{available:number}>(`select p.max_swims-count(m.user_id) filter(where m.peg_label is not null) as available from fishing_parties p left join fishing_party_members m on m.party_id=p.id where p.id=$1 group by p.id`,[r.party_id]);
+      const cap=await sql.query<{available:number}>(`select p.max_swims-count(m.user_id) as available from fishing_parties p left join fishing_party_members m on m.party_id=p.id where p.id=$1 group by p.id`,[r.party_id]);
       if((cap[0]?.available??0)<=0) throw new Error("No swims are currently available.");
       await sql.query(`insert into fishing_party_members(party_id,user_id,display_name) values($1,$2,$3) on conflict do nothing`,[r.party_id,r.user_id,r.display_name]);
     }
