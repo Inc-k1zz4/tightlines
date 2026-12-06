@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { catalog, displayName } from "@/data/catalog";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import { authEnabled } from "@/lib/auth/client";
+import { SignInButtons } from "@/lib/auth/gates";
 import {
   checkInFishingParty,
   createFishingParty,
@@ -37,7 +39,7 @@ function dateLabel(value: string) {
 }
 
 export function FishingPartiesPanel() {
-  const { user } = useCurrentUserState();
+  const { user, isPending } = useCurrentUserState();
   const [parties, setParties] = useState<Party[]>([]);
   const [filter, setFilter] = useState<"all" | "live" | "upcoming" | "mine">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -121,7 +123,7 @@ export function FishingPartiesPanel() {
     }
   }
 
-  async function createParty(event: React.FormEvent<HTMLFormElement>) {
+  async function createParty(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const water = catalog.find((item) => item.id === waterId);
     if (!water) return;
@@ -146,7 +148,7 @@ export function FishingPartiesPanel() {
     });
   }
 
-  async function postMessage(event: React.FormEvent<HTMLFormElement>) {
+  async function postMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selected || !message.trim()) return;
     await runAction(async () => {
@@ -155,6 +157,19 @@ export function FishingPartiesPanel() {
       const rows = await listFishingPartyMessages({ data: { partyId: selected.id } });
       setMessages(rows as Message[]);
     });
+  }
+
+  if (authEnabled && isPending) {
+    return <div className="p-5 text-sm text-muted-foreground">Checking your account…</div>;
+  }
+  if (authEnabled && !user) {
+    return (
+      <div className="grid justify-items-center gap-3 p-5 text-center">
+        <h2 className="font-serif text-lg">Join the angling community</h2>
+        <p className="max-w-xs text-sm text-muted-foreground">Sign in to create parties, join sessions and chat with other anglers.</p>
+        <SignInButtons />
+      </div>
+    );
   }
 
   return (
