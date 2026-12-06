@@ -129,3 +129,14 @@ export const assignPartyPeg = createServerFn({method:"POST"})
     await sql.query(`update fishing_party_members set peg_label=$3 where party_id=$1 and user_id=$2`,[data.partyId,data.userId,data.pegLabel]);
     return {ok:true};
   });
+
+export const listMapFishingParties = createServerFn({method:"GET"})
+  .handler(async()=>{
+    const sql=await getSql();
+    return sql.query(`select lake_id,
+      case when bool_or(starts_at<=now() and ends_at>=now()) then 'live' else 'upcoming' end as party_status,
+      count(*)::int as party_count
+      from fishing_parties
+      where visibility='public' and status in ('scheduled','live') and ends_at>now()
+      group by lake_id`);
+  });
