@@ -15,11 +15,12 @@ import { AtlasMap } from "./map-view";
 import type { FlyTo } from "./map-canvas";
 import { JourneyPanel } from "./journey-panel";
 import { LakePanel } from "./lake-panel";
+import { FishingPartiesPanel } from "./fishing-parties-panel";
 
 const NATIONS: Array<Nation | "All"> = ["All", "England", "Scotland", "Wales", "Northern Ireland"];
 
 export function Shell() {
-  const [view, setView] = useState<"atlas" | "journey">("atlas");
+  const [view, setView] = useState<"atlas" | "journey" | "parties">("atlas");
   const [query, setQuery] = useState("");
   const [nation, setNation] = useState<Nation | "All">("All");
   const [countryReady, setCountryReady] = useState(false);
@@ -195,6 +196,15 @@ export function Shell() {
           >
             Journey
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "parties"}
+            className={view === "parties" ? "chip chip-on" : "chip"}
+            onClick={() => setView("parties")}
+          >
+            Parties
+          </button>
         </div>
       </header>
 
@@ -241,7 +251,9 @@ export function Shell() {
             (showDetail || view === "journey" ? "h-[82%] md:h-auto" : "h-[52%] md:h-auto")
           }
         >
-          {view === "journey" ? (
+          {view === "parties" ? (
+            <FishingPartiesPanel />
+          ) : view === "journey" ? (
             <JourneyPanel
               onOpen={(id) => {
                 const water = waters.find((item) => item.id === id);
