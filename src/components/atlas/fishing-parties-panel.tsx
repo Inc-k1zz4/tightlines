@@ -226,7 +226,7 @@ export function FishingPartiesPanel() {
           <div className="mt-4 flex flex-wrap gap-2">
             {selected.isMember ? (
               <>
-                {!selected.isCheckedIn ? <button type="button" className="btn-primary" disabled={busy} onClick={() => void runAction(() => checkInFishingParty({ data: { partyId: selected.id } }))}>Check in at lake</button> : <span className="chip chip-on">Checked in</span>}
+                {!selected.isCheckedIn ? <button type="button" className="btn-primary" disabled={busy} onClick={() => void runAction(() => checkInFishingParty({ data: { partyId: selected.id } }))}>Mark arrival</button> : <span className="chip chip-on">Checked in</span>}
                 <button type="button" className="btn-ghost" disabled={busy} onClick={() => void runAction(() => leaveFishingParty({ data: { partyId: selected.id } }).then(() => setSelectedId(null)))}>Leave party</button>
               </>
             ) : <button type="button" className="btn-primary" disabled={busy || selected.memberCount >= selected.maxAnglers} onClick={() => void runAction(() => joinFishingParty({ data: { partyId: selected.id, displayName: display } }))}>Join party</button>}
