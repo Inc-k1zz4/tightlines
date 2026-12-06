@@ -11,7 +11,7 @@ import {
   listFishingParties,
   listFishingPartyMessages,
   sendFishingPartyMessage,
-} from "@/lib/fishing-parties.server";
+} from "@/lib/fishing-parties";
 
 type Party = {
   id: string;
